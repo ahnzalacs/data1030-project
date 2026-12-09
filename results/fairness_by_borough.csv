@@ -1,0 +1,16 @@
+model,boro,flagged,fail rate,recall
++violations+311+weather,Bronx,0.2265,0.426,0.3301
++violations+311+weather,Brooklyn,0.171,0.3878,0.2751
++violations+311+weather,Manhattan,0.1518,0.381,0.2627
++violations+311+weather,Queens,0.2923,0.4425,0.4563
++violations+311+weather,Staten Island,0.2622,0.4474,0.3447
+"full, no cuisine",Bronx,0.235,0.426,0.324
+"full, no cuisine",Brooklyn,0.1715,0.3878,0.2714
+"full, no cuisine",Manhattan,0.1495,0.381,0.2494
+"full, no cuisine",Queens,0.2926,0.4425,0.4545
+"full, no cuisine",Staten Island,0.258,0.4474,0.3323
+"full, no cuisine/location",Bronx,0.2112,0.426,0.299
+"full, no cuisine/location",Brooklyn,0.1993,0.3878,0.3112
+"full, no cuisine/location",Manhattan,0.1765,0.381,0.2883
+"full, no cuisine/location",Queens,0.2404,0.4425,0.3795
+"full, no cuisine/location",Staten Island,0.17,0.4474,0.2203

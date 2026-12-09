@@ -13,11 +13,18 @@ inspector adds penalty points for every violation found.
 **Score of 0–13:** the restaurant gets an A on the spot.
 **Score of 14 or more:** no grade is given at the first (initial) inspection. The restaurant is re-inspected, and the re-inspection decides its B or C.
 
+### External sources (added for the final project)
+1. **NYC 311 Service Requests from 2020 to Present**, dataset id `erm2-nwe9`, https://data.cityofnewyork.us/resource/erm2-nwe9.json. We pulled the complaint types `Food Establishment`, `Food Poisoning` and `Rodent`, created 2022-01-01 to 2026-10-23.
+2. **Open-Meteo historical weather archive**, https://archive-api.open-meteo.com/v1/archive. Daily max temperature and precipitation at Central Park (40.7789, -73.9692), 2022-01-01 to 2026-10-24.
+
 ## Files
 | File | Rows | Description |
 |---|---|---|
 | `raw/inspections_raw.csv.gz` | 295,422 | raw api pull |
 | `raw/inspections_raw_metadata.json` | – | source url, pull time and row count, used for version control|
+| `raw/complaints_311.csv.gz` | 250,295 | 311 complaints (Food Establishment, Food Poisoning, Rodent), from `src/collect_external.py` |
+| `raw/weather_nyc_daily.csv` | 1,758 | daily Central Park weather, from `src/collect_external.py` |
+| `raw/external_metadata.json` | – | sources, date ranges, pull time and row counts of the two files above |
 | `processed/inspections_model.csv` | 44,890 | output of `src/build_dataset.py`. one row per inspection from 2023 onward. |
 
 
@@ -73,5 +80,29 @@ note: features only use info from before the inspection date. history columns ar
 | n_prior_closures | continuous (count) | earlier closures by DOHMH |
 | days_since_prev_inspection | continuous (days) | days since previous inspection of any type |
 | days_since_prev_initial | continuous (days) | days since previous initial inspection |
+| bbl | id | NYC building id (borough-block-lot), used to join 311 complaints; not a feature |
+| days_since_first_inspection | continuous (days) | days since the restaurant's first inspection in the data window |
+| had_prepermit_inspection | binary | 1 = had a pre-permit inspection earlier (a recent opening) |
+| n_prior_failed_initial | continuous (count) | earlier initial inspections that scored 14+ |
+| prev_grade | categorical | last letter grade issued before this inspection (A/B/C), empty if never graded |
+| prev_initial_n_violations | continuous (count) | violations cited at the previous initial inspection |
+| prev_initial_n_{group} | continuous (count) | violations of that group at the previous initial inspection (empty if none) |
+| n_prior_{group} | continuous (count) | violations of that group across all earlier inspections |
+| n_311_food_establishment_bbl | continuous (count) | 311 "Food Establishment" complaints about the same building, 365 days before the inspection |
+| n_311_food_poisoning_bbl | continuous (count) | 311 "Food Poisoning" complaints about the same building, 365 days before the inspection |
+| n_311_rodent_150m | continuous (count) | 311 "Rodent" complaints within 150 m, 365 days before the inspection (empty if location unknown) |
+| temp_max_c | continuous (°C) | max temperature in Central Park on the inspection day |
+| temp_max_prev3_c | continuous (°C) | mean max temperature over the 3 days before the inspection |
+
+Violation groups (`{group}`), from the raw `violation_code`:
+
+| group | codes | meaning |
+|---|---|---|
+| pest | 04K, 04L, 04M, 04N, 04O, 08A | rats, mice, roaches, flies, conditions conducive to pests |
+| rodent | 04K, 04L | rats or mice seen |
+| temperature | 02A–02I, 05F, 04J, 10E | hot or cold food held at the wrong temperature, thermometers |
+| handling | 04C, 04H, 05D, 06A–06F | contamination, hand washing, sanitizing |
+| facility | 08B, 08C, 09C, 10A, 10B, 10D, 10F, 10G, 10H | surfaces, plumbing, ventilation, garbage |
+| no_fpc | 04A | no food protection certificate on site |
 | score | target, continuous (points) | penalty points at this inspection (alt target) |
 | fail | **target**, binary | 1 = score ≥ 14, no A (40% of rows). main target |

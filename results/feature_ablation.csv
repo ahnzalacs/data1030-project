@@ -1,0 +1,7 @@
+feature set,n_features,cv_mean,cv_std,test_mean,test_std,test gain vs base,gain std
+base,19,0.5772,0.0017,0.5876,0.0064,0.0,0.0
++violations,36,0.5963,0.0018,0.6065,0.0072,0.0189,0.0055
++violations+311,39,0.5976,0.0016,0.6074,0.0064,0.0199,0.0056
++violations+311+weather,41,0.5971,0.0012,0.6066,0.0078,0.019,0.0058
+"full, no cuisine",40,0.5859,0.0025,0.5956,0.0083,0.008,0.0081
+"full, no cuisine/location",36,0.5839,0.0029,0.5916,0.0078,0.0041,0.0078
