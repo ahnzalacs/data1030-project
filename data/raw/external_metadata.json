@@ -1,0 +1,26 @@
+{
+  "pulled_at_utc": "2026-12-08T17:59:21+00:00",
+  "complaints_311": {
+    "source": "https://data.cityofnewyork.us/resource/erm2-nwe9.json",
+    "dataset_id": "erm2-nwe9",
+    "complaint_types": [
+      "Food Establishment",
+      "Food Poisoning",
+      "Rodent"
+    ],
+    "start": "2022-01-01",
+    "end": "2026-10-24",
+    "n_rows": 250295
+  },
+  "weather": {
+    "source": "https://archive-api.open-meteo.com/v1/archive",
+    "location": "Central Park",
+    "coords": [
+      40.7789,
+      -73.9692
+    ],
+    "start": "2022-01-01",
+    "end": "2026-10-24",
+    "n_days": 1758
+  }
+}

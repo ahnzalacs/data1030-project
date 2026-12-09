@@ -1,0 +1,6 @@
+random_state,test AP,"test AP, seen restaurants","test AP, unseen restaurants",best F2 (any threshold)
+0,0.605,0.607,0.5943,0.7967
+42,0.604,0.6061,0.5932,0.7972
+84,0.6047,0.6049,0.6023,0.7969
+126,0.6022,0.6049,0.5885,0.7978
+168,0.6046,0.6058,0.5976,0.7978
