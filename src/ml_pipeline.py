@@ -12,7 +12,7 @@ from sklearn.experimental import enable_iterative_imputer
 from sklearn.impute import IterativeImputer, SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
-from sklearn.model_selection import GroupKFold, GroupShuffleSplit, ParameterGrid
+from sklearn.model_selection import ParameterGrid, TimeSeriesSplit
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, StandardScaler
@@ -59,7 +59,7 @@ PREV_ANY_COLS = ["days_since_prev_inspection"]
 PATTERN_COLS = ["prev_initial_score", "days_since_prev_inspection"]
 
 TEST_SIZE = 0.2
-N_FOLDS = 4
+N_FOLDS = 5
 
 
 def load_data(feature_set="base", path=DATA_FILE):
@@ -69,15 +69,21 @@ def load_data(feature_set="base", path=DATA_FILE):
     return df, df[FEATURE_SETS[feature_set]], df["fail"].to_numpy(), df["camis"].to_numpy()
 
 
-def split_other_test(X, y, groups, random_state):
-    gss = GroupShuffleSplit(n_splits=1, test_size=TEST_SIZE, random_state=random_state)
-    other_idx, test_idx = next(gss.split(X, y, groups))
-    return other_idx, test_idx
+# same split as Splitting_Experiments.ipynb: newest 20% of inspections is the test set
+def split_other_test(dates):
+    dates = pd.Series(dates)
+    cutoff = dates.quantile(1 - TEST_SIZE)
+    return np.flatnonzero(dates < cutoff), np.flatnonzero(dates >= cutoff)
 
 
-def cv_folds(X, y, groups, random_state):
-    kf = GroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=random_state)
-    return list(kf.split(X, y, groups))
+# expanding window cv on the unique inspection dates
+def cv_folds(dates):
+    unique_dates = np.sort(np.unique(dates))
+    folds = []
+    for tr, va in TimeSeriesSplit(n_splits=N_FOLDS).split(unique_dates):
+        folds.append((np.flatnonzero(np.isin(dates, unique_dates[tr])),
+                      np.flatnonzero(np.isin(dates, unique_dates[va]))))
+    return folds
 
 
 def build_preprocessor(columns, numeric="native", random_state=None):
@@ -153,6 +159,8 @@ class InspectionModel(BaseEstimator, ClassifierMixin):
 
     def _fit_est(self, key, pre, est, X, y, X_val, y_val):
         Xt = pre.fit_transform(X)
+        if self.model == "knn":  # small pattern groups in the early time folds
+            est.set_params(n_neighbors=min(est.n_neighbors, len(Xt)))
         if self.model == "xgb" and self.n_estimators is not None:
             est.set_params(n_estimators=int(self.n_estimators[key]), early_stopping_rounds=None)
             est.fit(Xt, y)
@@ -216,11 +224,12 @@ def _fit_score(model, missing, params, random_state, X, y, tr, va):
     return average_precision_score(y[va], p), m.best_iterations_, p
 
 
-def run_pipeline(model, missing, param_grid, X, y, groups, random_state, n_jobs=-1):
-    # group split -> grouped cv over the grid -> refit best on train+val -> score test once
-    other_idx, test_idx = split_other_test(X, y, groups, random_state)
-    X_o, y_o, g_o = X.iloc[other_idx].reset_index(drop=True), y[other_idx], groups[other_idx]
-    folds = cv_folds(X_o, y_o, g_o, random_state)
+def run_pipeline(model, missing, param_grid, X, y, dates, random_state, n_jobs=-1):
+    # time split -> time series cv over the grid -> refit best on train+val -> score test once
+    # the split is fixed, random_state only changes the model seeds
+    other_idx, test_idx = split_other_test(dates)
+    X_o, y_o = X.iloc[other_idx].reset_index(drop=True), y[other_idx]
+    folds = cv_folds(np.asarray(dates)[other_idx])
     grid = list(ParameterGrid(param_grid))
 
     jobs = [(p, f) for p in range(len(grid)) for f in range(len(folds))]
@@ -238,7 +247,7 @@ def run_pipeline(model, missing, param_grid, X, y, groups, random_state, n_jobs=
     cv_results["std_val_ap"] = scores.std(1)
     best = int(np.argmax(scores.mean(1)))
 
-    oof = np.zeros(len(y_o))  # out of fold preds, used to pick thresholds
+    oof = np.full(len(y_o), np.nan)  # out of fold preds, used to pick thresholds (oldest dates are never validated)
     for f, (_, va) in enumerate(folds):
         oof[va] = preds[best][f]
 

@@ -1,4 +1,4 @@
 feature set,test_mean,test_std,test gain vs base,AP cost vs full,cost std,recall gap between boroughs
-+violations+311+weather,0.6066,0.0078,0.019,,,0.1936
-"full, no cuisine",0.5956,0.0083,0.008,-0.011,0.0032,0.2051
-"full, no cuisine/location",0.5916,0.0078,0.0041,-0.015,0.0035,0.1593
++violations+311+weather,0.603,0.0008,0.0049,,,0.1621
+"full, no cuisine",0.5957,0.0007,-0.0023,-0.0072,0.0009,0.1665
+"full, no cuisine/location",0.594,0.0008,-0.0041,-0.009,0.0014,0.1102
