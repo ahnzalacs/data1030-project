@@ -19,7 +19,7 @@ inspector adds penalty points for every violation found.
 
 ## Files
 | File | Rows | Description |
-|---|---|---|
+|---|---|---|   
 | `raw/inspections_raw.csv.gz` | 295,422 | raw api pull |
 | `raw/inspections_raw_metadata.json` | – | source url, pull time and row count, used for version control|
 | `raw/complaints_311.csv.gz` | 250,295 | 311 complaints (Food Establishment, Food Poisoning, Rodent), from `src/collect_external.py` |
